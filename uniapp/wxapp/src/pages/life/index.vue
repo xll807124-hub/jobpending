@@ -1236,6 +1236,15 @@ function closeHabit() {
 }
 async function saveHabit() {
   if (busy.value) return
+  try {
+    await commitHabit()
+  } catch (problem) {
+    error.value = describeLifeError(problem) || '保存失败，请稍后重试'
+    busy.value = false
+    if (saveKind.value === 'submitting') saveKind.value = 'idle'
+  }
+}
+async function commitHabit() {
   const title = habitTitle.value.trim()
   const goal = habitGoal.value.trim()
   const icon = toHabitIcon(habitIcon.value)
@@ -1245,12 +1254,14 @@ async function saveHabit() {
   if (problem) { error.value = problem; return }
   let gate = requireCloudOrLocal({ saveLocal: habitSaveLocal.value })
   if (!gate.ok && !hasSession()) {
+    error.value = gate.message
     busy.value = true
     try {
       const choice = await promptHabitSaveDestination()
       if (choice === 'login') { uni.navigateTo({ url: '/pages/login/index' }); return }
       if (choice !== 'local') return
       habitSaveLocal.value = true
+      error.value = ''
       gate = requireCloudOrLocal({ saveLocal: true })
     } finally { busy.value = false }
   }
@@ -1908,7 +1919,7 @@ function removeMood(item) {
     </template>
     <view v-if="mode === 'habit' && habitEditing" class="habit-modal-backdrop" @keydown.esc="closeHabit">
       <view class="habit-modal-mask" aria-hidden="true" @tap="closeHabit" />
-      <view class="habit-modal" role="dialog" aria-modal="true" :aria-label="habitEditId ? '编辑健康习惯打卡' : '新增健康习惯打卡'" @tap.stop>
+      <view class="habit-modal" role="dialog" aria-modal="true" :aria-label="habitEditId ? '编辑健康习惯打卡' : '新增健康习惯打卡'">
         <view class="habit-modal-head"><text>{{ habitEditId ? '编辑健康习惯打卡' : '新增健康习惯打卡' }}</text><button aria-label="关闭" @tap="closeHabit">×</button></view>
         <scroll-view scroll-y enable-flex class="habit-modal-body">
           <FeatureDisabledBanner v-if="featureDisabled" />
@@ -1950,7 +1961,7 @@ function removeMood(item) {
     </view>
     <view v-if="mode === 'mood' && moodEditing" class="habit-modal-backdrop" @keydown.esc="closeMood">
       <view class="habit-modal-mask" aria-hidden="true" @tap="closeMood" />
-      <view class="habit-modal mood-modal mood-edit-modal" role="dialog" aria-modal="true" :aria-label="moodDraft.id ? '编辑心情记录' : '新增心情记录'" @tap.stop>
+      <view class="habit-modal mood-modal mood-edit-modal" role="dialog" aria-modal="true" :aria-label="moodDraft.id ? '编辑心情记录' : '新增心情记录'">
         <view class="habit-modal-head"><text>{{ moodDraft.id ? '编辑心情记录' : '新增心情记录' }}</text><button aria-label="关闭" @tap="closeMood"><Icon name="X" :size="18" /></button></view>
         <view class="mood-modal-body mood-edit-body">
           <FeatureDisabledBanner v-if="featureDisabled" />
@@ -2021,7 +2032,7 @@ function removeMood(item) {
     </view>
     <view v-if="mode === 'plan' && planEditing" class="habit-modal-backdrop">
       <view class="habit-modal-mask" aria-hidden="true" @tap="closePlan" />
-      <view class="habit-modal mood-modal plan-modal" role="dialog" aria-modal="true" :aria-label="planDraft.id ? '编辑每日生活计划' : '新增每日生活计划'" @tap.stop>
+      <view class="habit-modal mood-modal plan-modal" role="dialog" aria-modal="true" :aria-label="planDraft.id ? '编辑每日生活计划' : '新增每日生活计划'">
         <view class="habit-modal-head"><text>{{ planDraft.id ? '编辑每日生活计划' : '新增每日生活计划' }}</text><button aria-label="关闭" @tap="closePlan"><Icon name="X" :size="18" /></button></view>
         <view class="mood-modal-body plan-modal-body">
           <FeatureDisabledBanner v-if="featureDisabled" />
