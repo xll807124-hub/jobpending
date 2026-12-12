@@ -1,0 +1,103 @@
+const { chromium } = require('playwright')
+
+async function token(identity) {
+  const response = await fetch('http://127.0.0.1:3001/session', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ test_identity: identity }),
+  })
+  if (!response.ok) throw new Error(`Session bridge ${response.status}`)
+  return (await response.json()).access_token
+}
+
+async function run() {
+  const browser = await chromium.launch({ headless: true, channel: 'msedge' })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const go = async route => { await page.goto(`http://localhost:5173/#${route}`); await page.waitForTimeout(500) }
+  try {
+    await go('/pages/login/index')
+    await page.locator('input').fill(await token('test_a'))
+    await page.getByText('保存本地会话', { exact: true }).click()
+    await page.waitForTimeout(700)
+    console.log('login', page.url(), (await page.locator('body').innerText()).slice(-250))
+    const title = `QA H5 ${Date.now()}`
+    await go('/pages/card-edit/index')
+    await page.locator('input').nth(0).fill(title)
+    await page.locator('input').nth(1).fill('本地 H5 走查')
+    await page.getByText('保存到云端', { exact: true }).click()
+    await page.waitForTimeout(1200)
+    console.log('create', page.url(), (await page.locator('body').innerText()).slice(-120))
+    await go('/pages/cards/index')
+    await page.getByText(title, { exact: true }).click()
+    await page.waitForTimeout(500)
+    const detailUrl = page.url()
+    console.log('detail', page.url(), (await page.locator('body').innerText()).slice(-250))
+    await page.getByText('记录进展', { exact: true }).click()
+    await page.waitForTimeout(500)
+    await page.locator('textarea').fill('H5 联动进展')
+    await page.getByText('保存进展', { exact: true }).click()
+    await page.waitForTimeout(600)
+    console.log('progress', page.url(), (await page.locator('body').innerText()).slice(-250))
+    await page.getByText('下一动作', { exact: true }).click()
+    await page.waitForTimeout(500)
+    await page.locator('textarea').fill('准备面试')
+    await page.getByText('计划日期：请选择').click()
+    await page.waitForTimeout(300)
+    await page.getByText('完成', { exact: true }).click()
+    await page.waitForTimeout(200)
+    console.log('date', (await page.locator('body').innerText()).slice(0,220))
+    await page.getByText('保存动作', { exact: true }).click()
+    await page.waitForTimeout(650)
+    console.log('action', page.url(), (await page.locator('body').innerText()).slice(-300))
+    await go('/pages/followups/index')
+    console.log('followups', (await page.locator('body').innerText()).slice(-400))
+    await go('/pages/home/index')
+    console.log('home', (await page.locator('body').innerText()).slice(-400))
+    await go('/pages/data/index')
+    console.log('data', (await page.locator('body').innerText()).slice(-350))
+    await page.getByText('生成数据副本', { exact: true }).click()
+    await page.waitForTimeout(700)
+    console.log('export', (await page.locator('body').innerText()).slice(-350))
+    const download = page.waitForEvent('download', { timeout: 10000 })
+    await page.getByText('下载 Excel 文件', { exact: true }).click()
+    const file = await download
+    console.log('download', file.suggestedFilename())
+    await page.goto(detailUrl)
+    await page.waitForTimeout(450)
+    await page.getByText('删除此卡', { exact: true }).click()
+    await page.waitForTimeout(400)
+    console.log('delete-preview', (await page.locator('body').innerText()).slice(-250))
+    await page.getByText('确认删除', { exact: true }).click()
+    await page.waitForTimeout(700)
+    console.log('delete', (await page.locator('body').innerText()).slice(-250))
+    await go('/pages/data/index')
+    console.log('deleted-list', (await page.locator('body').innerText()).slice(-300))
+    for (let attempt = 0; attempt < 12 && !(await page.locator('body').innerText()).includes(title); attempt++) {
+      await page.waitForTimeout(500)
+      await page.reload()
+      await page.waitForTimeout(350)
+    }
+    const deletedText = await page.locator('body').innerText()
+    if (!deletedText.includes(title)) throw new Error('Deleted card did not appear after event worker confirmation')
+    console.log('deleted-confirmed', deletedText.slice(-300))
+    await page.getByText('恢复', { exact: true }).click()
+    await page.waitForTimeout(700)
+    console.log('restore', (await page.locator('body').innerText()).slice(-300))
+    await go('/pages/cards/index')
+    if (!(await page.locator('body').innerText()).includes(title)) throw new Error('Restored card missing from active list')
+    console.log('restored-card', 'visible in active list')
+    await go('/pages/login/index')
+    await page.locator('input').fill(await token('test_b'))
+    await page.getByText('保存本地会话', { exact: true }).click()
+    await page.waitForTimeout(400)
+    await go('/pages/cards/index')
+    const otherAccountCards = await page.locator('body').innerText()
+    if (otherAccountCards.includes(title)) throw new Error('Account B can see account A card')
+    console.log('account-b', otherAccountCards.includes('暂无可显示的投递卡') ? 'empty' : 'A card hidden')
+    console.log('errors', errors)
+    console.log('errors', errors)
+  } finally { await browser.close() }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1 })

@@ -1,0 +1,24 @@
+{
+  "name": "候职录",
+  "appid": "__UNI__GAPLOCAL",
+  "description": "本地开发工程；mp-weixin AppID 与后端 WECHAT_APP_ID 对齐；Secret 仅服务端持有",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "uniStatistics": { "enable": false },
+  "mp-weixin": {
+    "appid": "wxb252bed0977b4f22",
+    "setting": { "urlCheck": false }
+  },
+  "app-plus": {
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "softinputMode": "adjustResize",
+    "compatible": {
+      "ignoreVersion": true
+    }
+  }
+}

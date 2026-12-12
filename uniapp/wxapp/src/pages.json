@@ -1,0 +1,64 @@
+{
+  "pages": [
+    { "path": "pages/home/index", "style": { "navigationBarTitleText": "首页" } },
+    { "path": "pages/toolbox/index", "style": { "navigationBarTitleText": "工具箱" } },
+    { "path": "pages/cards/index", "style": { "navigationBarTitleText": "求职进度本" } },
+    { "path": "pages/interviews/index", "style": { "navigationBarTitleText": "面试复盘本" } },
+    { "path": "pages/stories/index", "style": { "navigationBarTitleText": "职业经历素材库", "navigationBarBackgroundColor": "#f8f7f3", "backgroundColor": "#f8f7f3" } },
+    { "path": "pages/skills/index", "style": { "navigationBarTitleText": "技能提升计划", "navigationBarBackgroundColor": "#f8f7f3", "backgroundColor": "#f8f7f3" } },
+    { "path": "pages/followups/index", "style": { "navigationBarTitleText": "计划" } },
+    { "path": "pages/me/index", "style": { "navigationBarTitleText": "我的" } },
+    { "path": "pages/help/index", "style": { "navigationBarTitleText": "使用说明" } },
+    { "path": "pages/data/index", "style": { "navigationBarTitleText": "数据管理", "navigationBarBackgroundColor": "#f8f7f3", "backgroundColor": "#f8f7f3" } },
+    { "path": "pages/trash/index", "style": { "navigationBarTitleText": "回收站", "navigationBarBackgroundColor": "#f8f7f3", "backgroundColor": "#f8f7f3" } },
+    { "path": "pages/life/index", "style": { "navigationBarTitleText": "生活小工具" } },
+    { "path": "pages/recovery/index", "style": { "navigationBarTitleText": "站内信" } },
+    { "path": "pages/login/index", "style": { "navigationBarTitleText": "登录" } },
+    { "path": "pages/agreement/index", "style": { "navigationBarTitleText": "用户服务协议" } },
+    { "path": "pages/card-edit/index", "style": { "navigationBarTitleText": "编辑投递卡" } },
+    { "path": "pages/card-detail/index", "style": { "navigationBarTitleText": "投递卡详情" } },
+    { "path": "pages/progress/index", "style": { "navigationBarTitleText": "记录进展" } },
+    { "path": "pages/action/index", "style": { "navigationBarTitleText": "下一动作" } },
+    { "path": "pages/privacy/index", "style": { "navigationBarTitleText": "隐私保护指引" } }
+  ],
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#f6f7f2",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "候职录",
+    "backgroundColor": "#f6f7f2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#929c93",
+    "selectedColor": "#638773",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "static/icons/tab/home.png",
+        "selectedIconPath": "static/icons/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/toolbox/index",
+        "text": "工具箱",
+        "iconPath": "static/icons/tab/toolbox.png",
+        "selectedIconPath": "static/icons/tab/toolbox-active.png"
+      },
+      {
+        "pagePath": "pages/followups/index",
+        "text": "计划",
+        "iconPath": "static/icons/tab/calendar.png",
+        "selectedIconPath": "static/icons/tab/calendar-active.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "static/icons/tab/user.png",
+        "selectedIconPath": "static/icons/tab/user-active.png"
+      }
+    ]
+  }
+}
+

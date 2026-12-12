@@ -1,0 +1,25 @@
+{
+  "name": "gap-wxapp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "dev:h5": "uni -p h5",
+    "build:mp-weixin": "uni build -p mp-weixin",
+    "build:app-plus": "uni build -p app-plus",
+    "dev:session-bridge": "node scripts/dev-session-bridge.mjs",
+    "test": "node --test tests/*.test.mjs tests/*.test.js"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-alpha-5030820261124002",
+    "@dcloudio/uni-h5": "3.0.0-alpha-5030820261124002",
+    "@dcloudio/uni-app-plus": "3.0.0-alpha-5030820261124002",
+    "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5030820261124002",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5030820261124002",
+    "vite": "5.2.8"
+  }
+}

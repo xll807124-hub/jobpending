@@ -1,0 +1,160 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { coreApi } from '../lib/core-api.js'
+import { createOperationId } from '../lib/request.js'
+import { DRAFT_KEYS, clearDraft, readDraft, resolveFormSaveState, writeDraft } from '../lib/save-state.js'
+import { isValidSalaryInput, sanitizeSalaryInput } from '../lib/salary-input.js'
+import SaveStateHint from './SaveStateHint.vue'
+import DatePickerField from './DatePickerField.vue'
+import StatusSelect from './StatusSelect.vue'
+import Icon from './Icon.vue'
+
+const emit = defineEmits(['close', 'saved'])
+const empty = { title: '', source: '', company: '', role: '', url: '', applied_on: '', location: '', salary: '', resume_version: '', material: '', status: 'pending_application', note: '' }
+const savedDraft = readDraft(DRAFT_KEYS.card)
+const draft = ref({
+  ...empty,
+  ...savedDraft,
+  salary: sanitizeSalaryInput(savedDraft?.salary || ''),
+})
+delete draft.value.discovered_on
+const error = ref('')
+const busy = ref(false)
+const operationId = ref('')
+const submittedBody = ref('')
+const sessionExpired = ref(false)
+const hasLocalDraft = ref(Boolean(savedDraft))
+const saveKind = computed(() => resolveFormSaveState({ hasDraft: hasLocalDraft.value, busy: busy.value, operationId: operationId.value, sessionExpired: sessionExpired.value }))
+const salaryKey = ref(0)
+
+watch(draft, value => {
+  hasLocalDraft.value = Boolean(value.title || value.source || value.company || value.note)
+  try { writeDraft(DRAFT_KEYS.card, value) } catch { error.value = '本机草稿保存失败，请先不要关闭弹窗' }
+}, { deep: true })
+
+function close() {
+  if (busy.value) return
+  if (operationId.value) { error.value = '提交结果尚未确认，请先查询原提交状态'; return }
+  emit('close')
+}
+
+function onSalaryInput(event) {
+  const next = sanitizeSalaryInput(event.detail?.value ?? '')
+  if (next !== draft.value.salary) draft.value.salary = next
+  else if (String(event.detail?.value ?? '') !== next) salaryKey.value += 1
+}
+
+async function save() {
+  if (busy.value) return
+  if (!draft.value.title.trim() || !draft.value.source.trim()) { error.value = '标题和投递方式必须填写'; return }
+  if (draft.value.url.trim() && !/^https?:\/\//i.test(draft.value.url.trim())) { error.value = '岗位链接只支持 HTTP 或 HTTPS'; return }
+  if (!isValidSalaryInput(draft.value.salary)) { error.value = '薪资范围只能填写数字和符号“-”“k”'; return }
+  const body = {
+    title: draft.value.title.trim(), source: draft.value.source.trim(),
+    company: draft.value.company.trim() || null, role: draft.value.role.trim() || null,
+    location: draft.value.location.trim() || null, salary: draft.value.salary.trim() || null,
+    resume_version: draft.value.resume_version.trim() || null, material: draft.value.material.trim() || null,
+    url: draft.value.url.trim() || null, applied_on: draft.value.applied_on || null,
+    note: draft.value.note || null, status: draft.value.status,
+  }
+  if (operationId.value && submittedBody.value !== JSON.stringify(body)) {
+    error.value = '上一次提交结果未确认，请恢复原输入并重试，或查询原操作状态'
+    return
+  }
+  busy.value = true
+  error.value = ''
+  try {
+    operationId.value ||= createOperationId()
+    submittedBody.value = JSON.stringify(body)
+    await coreApi.createCard(body, operationId.value)
+    operationId.value = ''
+    submittedBody.value = ''
+    clearDraft(DRAFT_KEYS.card)
+    emit('saved')
+  } catch (problem) {
+    sessionExpired.value = problem?.status === 401
+    error.value = sessionExpired.value ? '登录已过期，请重新登录；当前输入已保留' : problem?.message || '保存失败，请稍后重试'
+  } finally { busy.value = false }
+}
+
+async function checkOperation() {
+  if (!operationId.value || busy.value) return
+  busy.value = true
+  try {
+    const result = await coreApi.operation(operationId.value)
+    if (result.status === 'completed') {
+      operationId.value = ''
+      clearDraft(DRAFT_KEYS.card)
+      emit('saved')
+    } else error.value = '原操作仍在确认中，请稍后按原操作 ID 重试'
+  } catch (problem) { error.value = problem?.message || '查询失败，请稍后重试' }
+  finally { busy.value = false }
+}
+</script>
+
+<template>
+  <view class="create-overlay">
+    <view class="create-dialog" role="dialog" aria-modal="true" aria-label="添加投递记录" tabindex="0" @keydown.esc.stop="close">
+      <view class="create-header"><text>添加投递记录</text><button aria-label="关闭弹窗" :disabled="busy" @tap="close"><Icon name="X" :size="19" /></button></view>
+      <scroll-view scroll-y class="create-body"><view class="create-fields">
+        <SaveStateHint :kind="saveKind" :operation-id="operationId" />
+        <view class="form-field form-field-inline"><text class="field-label">标题 *</text><input v-model="draft.title" maxlength="120" placeholder="例如：有光科技 · 产品设计师" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">投递方式 *</text><input v-model="draft.source" maxlength="80" placeholder="请填写投递方式" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">公司</text><input v-model="draft.company" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">岗位</text><input v-model="draft.role" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">地点</text><input v-model="draft.location" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">薪资范围</text><input :key="salaryKey" :value="draft.salary" :controlled="true" maxlength="120" placeholder="例如：10-15k" @input="onSalaryInput" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">简历版本</text><input v-model="draft.resume_version" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">岗位链接</text><input v-model="draft.url" maxlength="2048" placeholder="https://" /></view>
+        <DatePickerField
+          v-model="draft.applied_on"
+          class="inline-date"
+          label="投递日期"
+          inline
+          floating
+          compact
+          placeholder="请选择投递日期"
+        />
+        <view class="form-field form-field-inline">
+          <text class="field-label">当前状态</text>
+          <StatusSelect class="status-field" v-model="draft.status" />
+        </view>
+        <text v-if="draft.status === 'applied' && !draft.applied_on" class="hint-text">已投递但未填投递日期，可保存；建议稍后补充实际日期。</text>
+        <view class="form-field form-field-stack"><text class="field-label">面试材料</text><textarea v-model="draft.material" maxlength="5000" /></view>
+        <view class="form-field form-field-stack"><text class="field-label">备注</text><textarea v-model="draft.note" maxlength="5000" /></view>
+        <view v-if="error" class="form-error" role="alert">{{ error }}</view>
+        <button v-if="error.includes('登录')" class="outline-button create-extra" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
+        <button v-if="operationId" class="outline-button create-extra" :disabled="busy" @tap="checkOperation">查询原提交状态</button>
+      </view></scroll-view>
+      <view class="create-footer"><button class="create-cancel" :disabled="busy" @tap="close">取消</button><button class="create-save" :disabled="busy" @tap="save">{{ busy ? '保存中…' : '保存记录' }}</button></view>
+    </view>
+  </view>
+</template>
+
+<style scoped>
+.create-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24rpx;background:#27302050;backdrop-filter:blur(3px)}
+.create-dialog{display:flex;flex-direction:column;width:100%;max-width:1000rpx;height:100%;overflow:hidden;border:2rpx solid #e5e9dc;border-radius:28rpx;background:#fffefa;box-shadow:0 20rpx 80rpx #25351c22}
+.create-header,.create-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;background:#fffefa}
+.create-header{padding:26rpx 34rpx;border-bottom:2rpx solid #edf0e4;color:#293a30;font-size:32rpx;font-weight:700}
+.create-header button{display:flex;align-items:center;justify-content:center;width:56rpx;height:56rpx;margin:0;padding:0;border:0;background:transparent}
+.create-body{flex:1 1 auto;height:0;min-height:0}
+.create-fields{display:flex;flex-direction:column;gap:28rpx;padding:38rpx 34rpx 58rpx;overflow:visible}
+.create-fields .form-field{gap:16rpx}
+.create-fields .form-field .field-label{margin-bottom:0;color:#4f6657;font-weight:600}
+.create-fields .form-field-inline{position:relative;flex-direction:row;align-items:center;gap:20rpx;overflow:visible}
+.create-fields .form-field-inline .field-label{flex:0 0 auto;width:140rpx;line-height:1.3}
+.create-fields .form-field-inline input,.create-fields .form-field-inline .status-field{flex:1 1 auto;width:0;min-width:0}
+.create-fields .form-field-inline input{min-height:75rpx;padding:14rpx 20rpx;border-color:#dfe6dc;border-radius:16rpx;font-size:26rpx;line-height:1.35}
+.create-fields .inline-date{position:relative;z-index:1;display:block;width:100%;margin:0}
+.create-fields .inline-date.is-open{z-index:60}
+.create-fields .inline-date :deep(.date-trigger){min-height:75rpx}
+.create-fields .inline-date :deep(.calendar.floating){width:100%;left:0;right:0}
+.create-fields .form-field-stack input,.create-fields .form-field-stack textarea{border-color:#dfe6dc;border-radius:18rpx}
+.create-fields textarea{height:150rpx}
+.create-footer{gap:24rpx;padding:20rpx 34rpx max(20rpx, env(safe-area-inset-bottom));border-top:2rpx solid #edf0e4}
+.create-footer button{display:flex;align-items:center;justify-content:center;flex:0 1 44%;box-sizing:border-box;min-height:88rpx;margin:0;padding:0 12rpx;border-radius:16rpx;font-size:26rpx;font-weight:600;line-height:1.4;text-align:center}
+.create-cancel{border:2rpx solid #dfe5d7;background:#f5f7f1;color:#5f755f}
+.create-save{border:2rpx solid #577b60;background:#577b60;color:#fff}
+.create-extra{margin:12rpx 0}
+.create-header button::after,.create-footer button::after{border:0}
+</style>

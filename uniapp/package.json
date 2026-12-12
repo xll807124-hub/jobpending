@@ -1,0 +1,9 @@
+{
+  "name": "kongdangqi-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "vite --host 0.0.0.0", "build": "vite build", "build:html": "node scripts/build-html.mjs", "verify:html": "node scripts/verify-html.mjs", "preview": "vite preview --host 0.0.0.0", "test": "node --test tests/*.test.js", "test:e2e": "playwright test", "dev:mp-weixin": "npm --prefix wxapp run dev:mp-weixin", "build:mp-weixin": "npm --prefix wxapp run build:mp-weixin", "build:app-plus": "npm --prefix wxapp run build:app-plus"},
+  "dependencies": {"vue": "^3.5.0", "lucide-vue-next": "^0.468.0"},
+  "devDependencies": {"vite": "^6.0.0", "@vitejs/plugin-vue": "^5.2.0", "@playwright/test": "^1.56.0"}
+}
