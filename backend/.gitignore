@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.test
+coverage/
+.data/
+docs/服务器环境变量.txt
+服务器环境变量.txt

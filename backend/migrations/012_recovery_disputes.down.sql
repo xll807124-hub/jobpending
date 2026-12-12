@@ -1,0 +1,11 @@
+DROP TABLE recovery_decision_audit;
+DROP TABLE recovery_disputes;
+ALTER TABLE recovery_holds DROP COLUMN cleanup_after;
+ALTER TABLE recovery_cases DROP COLUMN final_notice_at;
+ALTER TABLE recovery_cases DROP COLUMN cleanup_after;
+ALTER TABLE recovery_cases DROP COLUMN original_expires_at;
+ALTER TABLE recovery_cases DROP COLUMN evidence_extension_used;
+ALTER TABLE recovery_cases DROP COLUMN next_deadline_at;
+ALTER TABLE recovery_cases DROP COLUMN decision_at;
+ALTER TABLE recovery_cases DROP CONSTRAINT recovery_cases_status_check;
+ALTER TABLE recovery_cases ADD CONSTRAINT recovery_cases_status_check CHECK (status IN ('investigating','recovered','unrecoverable','disputed','reviewing','closed'));

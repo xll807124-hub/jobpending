@@ -1,0 +1,3 @@
+DROP TRIGGER independent_case_event_immutable ON independent_recovery_case_events;
+DROP FUNCTION forbid_independent_case_event_change();
+DROP TABLE independent_recovery_case_events;

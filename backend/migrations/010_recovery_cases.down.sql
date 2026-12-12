@@ -1,0 +1,11 @@
+DROP TRIGGER case_outbox_payload_immutable ON recovery_case_outbox;
+DROP FUNCTION forbid_case_outbox_payload_change();
+DROP TRIGGER case_event_immutable ON recovery_case_events;
+DROP FUNCTION forbid_case_event_change();
+DROP TRIGGER case_outbox_copy_guard ON recovery_case_outbox;
+DROP FUNCTION guard_case_outbox();
+DROP TABLE recovery_case_outbox;
+DROP TABLE recovery_case_events;
+DROP TABLE account_notices;
+DROP TABLE recovery_holds;
+DROP TABLE recovery_cases;

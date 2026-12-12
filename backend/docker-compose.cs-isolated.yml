@@ -1,0 +1,30 @@
+# CS-05 / CS-M2 local dual PostgreSQL (loopback only). Do not use for production.
+services:
+  gap_main:
+    image: postgres:16
+    container_name: gap_cs_main
+    environment:
+      POSTGRES_USER: gap_test
+      POSTGRES_PASSWORD: gap_test_local_only
+      POSTGRES_DB: gap_test
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gap_test -d gap_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  gap_events:
+    image: postgres:16
+    container_name: gap_cs_events
+    environment:
+      POSTGRES_USER: gap_events_test
+      POSTGRES_PASSWORD: gap_events_local_only
+      POSTGRES_DB: gap_events_test
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gap_events_test -d gap_events_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

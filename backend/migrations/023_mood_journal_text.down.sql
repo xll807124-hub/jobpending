@@ -1,0 +1,7 @@
+ALTER TABLE moods
+  DROP CONSTRAINT IF EXISTS moods_note_len_chk,
+  DROP CONSTRAINT IF EXISTS moods_credit_len_chk;
+
+ALTER TABLE moods
+  DROP COLUMN IF EXISTS note,
+  DROP COLUMN IF EXISTS credit;
