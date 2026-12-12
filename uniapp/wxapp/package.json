@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev:mp-weixin": "uni -p mp-weixin",
+    "dev:mp-weixin": "node scripts/clean-mp-dev.mjs && uni -p mp-weixin",
+    "verify:mp-life": "node scripts/verify-mp-life-output.mjs",
     "dev:h5": "uni -p h5",
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:app-plus": "uni build -p app-plus",

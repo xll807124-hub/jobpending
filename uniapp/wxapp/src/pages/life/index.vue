@@ -2268,16 +2268,19 @@ function removeMood(item) {
   font-size: 22rpx;
 }
 .habit-icon-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 12rpx;
   margin: 0 0 28rpx;
 }
 .habit-icon-option {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 18%;
+  width: 18%;
   min-height: 84rpx;
   margin: 0;
   padding: 0;

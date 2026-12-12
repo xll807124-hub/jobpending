@@ -15,13 +15,14 @@
 
 ```sh
 npm run dev:mp-weixin
+npm run verify:mp-life  # 开发构建完成后，检查习惯弹窗 WXML/JS 绑定一致
 npm run build:mp-weixin
 npm run build:app-plus
 npm run dev:h5
 npm run dev:session-bridge
 ```
 
-微信开发者工具导入 `dist/build/mp-weixin`（开发监听产物在 `dist/dev/mp-weixin`）。开发时也可导入 `dist/dev` 根目录，其配置会指向当前 `mp-weixin/` 产物；不要使用根目录中旧的 `miniprogram/` 演示副本。请关闭「过滤无依赖文件」（`ignoreDevUnusedFiles: false`），否则 uni-app 异步组件可能被误判为无依赖而运行时报错。当前 `manifest.json` 的小程序 AppID 已与 SUB-05 隔离测试配置核对一致；上传体验版仍需该小程序的项目权限，正式环境须另核对 AppID 与后端配置。`build:app-plus` 仅生成 App 资源，不能替代真机与签名验收。
+微信开发者工具导入 `dist/build/mp-weixin`（开发监听产物在 `dist/dev/mp-weixin`）。开发时也可导入 `dist/dev` 根目录，其配置会指向当前 `mp-weixin/` 产物；不要使用根目录中旧的 `miniprogram/` 演示副本。运行 `npm run dev:mp-weixin` 会先清理旧开发产物，避免旧 WXML 与新 JS 的短数据字段不匹配，出现弹窗文字乱码、图标消失或点击行为仍是旧版本；正式交付包请导入 `dist/build/mp-weixin`，更新后重新编译小程序。请关闭「过滤无依赖文件」（`ignoreDevUnusedFiles: false`），否则 uni-app 异步组件可能被误判为无依赖而运行时报错。当前 `manifest.json` 的小程序 AppID 已与 SUB-05 隔离测试配置核对一致；上传体验版仍需该小程序的项目权限，正式环境须另核对 AppID 与后端配置。`build:app-plus` 仅生成 App 资源，不能替代真机与签名验收。
 
 ## 与后端联调（微信小程序）
 
